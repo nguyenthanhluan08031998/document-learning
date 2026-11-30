@@ -180,6 +180,7 @@ export const GROUPS: NotebookGroup[] = [
       { slug: "go", label: "Go" },
       { slug: "solid", label: "OOP & SOLID", section: "Thiết kế", sectionEn: "Design" },
       { slug: "design-patterns", label: "Design Pattern", labelEn: "Design patterns" },
+      { slug: "system-design", label: "System design", section: "Hệ thống", sectionEn: "Systems" },
     ],
   },
   {
