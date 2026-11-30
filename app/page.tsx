@@ -41,7 +41,7 @@ export default function HomePage() {
             </table>
           </div>
           <h3>Một request đi qua mấy lớp chia tải</h3>
-          <p>Ví dụ request đặt hàng <code>POST shopbanhang.com/gateway/api/orders</code>. <b>L4</b> (Layer 4, tầng transport) chỉ chia kết nối TCP (Transmission Control Protocol, theo IP và port) nên rất nhanh; <b>L7</b> (Layer 7, tầng application) đọc HTTP (path, header) để quyết định đường đi. Chi tiết khác nhau giữa các loại ở trang <Link className="plink" href="/design/edge/">Reverse Proxy, API Gateway, Load Balancer</Link>. Địa chỉ ví dụ: giao diện ở <code>shopbanhang.com</code>, BFF ở <code>shopbanhang.com/gateway/api/...</code>, các service BE được BFF gọi nội bộ bằng gRPC (nếu BE mở REST thì ở <code>/api/v1/...</code>).</p>
+          <p>Ví dụ request đặt hàng <code>POST shopbanhang.com/gateway/api/orders</code>. <b>L4</b> (Layer 4, tầng transport) chỉ chia kết nối TCP (Transmission Control Protocol, theo IP và port) nên rất nhanh; <b>L7</b> (Layer 7, tầng application) đọc HTTP (path, header) để quyết định đường đi. Chi tiết khác nhau giữa các loại ở trang <Link className="plink" href="/system/edge/">Reverse Proxy, API Gateway, Load Balancer</Link>. Địa chỉ ví dụ: giao diện ở <code>shopbanhang.com</code>, BFF ở <code>shopbanhang.com/gateway/api/...</code>, các service BE được BFF gọi nội bộ bằng gRPC (nếu BE mở REST thì ở <code>/api/v1/...</code>).</p>
           <div className="tbl">
             <table>
               <thead>
@@ -118,7 +118,7 @@ export default function HomePage() {
               </tbody>
             </table>
           </div>
-          <div className="note tip">Chi tiết từng phần: <Link className="plink" href="/messaging/kafka/">Kafka</Link> (partition, consumer group), <Link className="plink" href="/concurrency/distributed-lock/">Distributed lock</Link> và <Link className="plink" href="/concurrency/db-lock/">Lock trong DB</Link> (không bán quá tồn kho), <Link className="plink" href="/design/microservice/">Pattern microservice</Link> (Saga, Outbox, Circuit Breaker).</div>
+          <div className="note tip">Chi tiết từng phần: <Link className="plink" href="/messaging/kafka/">Kafka</Link> (partition, consumer group), <Link className="plink" href="/concurrency/distributed-lock/">Distributed lock</Link> và <Link className="plink" href="/concurrency/db-lock/">Lock trong DB</Link> (không bán quá tồn kho), <Link className="plink" href="/system/microservice/">Pattern microservice</Link> (Saga, Outbox, Circuit Breaker).</div>
         </section>
         <section>
           <h2>Năm mảng kiến thức</h2>

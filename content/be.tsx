@@ -32,7 +32,12 @@ export default function BackendOverviewPage() {
             <div className="group g-design">
               <div className="g-head"><span className="g-tag">Bên trong service</span><h2>Thiết kế</h2></div>
               <p>Nguyên tắc, design pattern và kiến trúc để code dễ đổi, dễ test.</p>
-              <div className="g-list"> <Link className="g-item" href="/design/oop/"><b>OOP</b><span>Class, static, kế thừa, interface, quan hệ UML</span></Link> <Link className="g-item" href="/design/principles/"><b>Nguyên tắc</b><span>SOLID, composition, DRY, KISS, YAGNI</span></Link> <Link className="g-item" href="/design/creational/"><b>GoF · 23 pattern</b><span>Creational, Structural, Behavioral</span></Link> <Link className="g-item" href="/design/microservice/"><b>Pattern microservice</b><span>Saga, Outbox, CQRS, Circuit Breaker</span></Link> <Link className="g-item" href="/design/clean-architecture/"><b>Clean Architecture</b><span>Bốn vòng, Dependency Rule, code TypeScript</span></Link> <Link className="g-item g-cmp" href="/design/cheat-sheet/"><b>Tra nhanh</b><span>Vấn đề → pattern nên dùng</span></Link> </div>
+              <div className="g-list"> <Link className="g-item" href="/design/oop/"><b>OOP</b><span>Class, static, kế thừa, interface, quan hệ UML</span></Link> <Link className="g-item" href="/design/principles/"><b>Nguyên tắc</b><span>SOLID, composition, DRY, KISS, YAGNI</span></Link> <Link className="g-item" href="/design/creational/"><b>GoF · 23 pattern</b><span>Creational, Structural, Behavioral</span></Link> <Link className="g-item" href="/design/clean-architecture/"><b>Clean Architecture</b><span>Bốn vòng, Dependency Rule, code TypeScript</span></Link> <Link className="g-item g-cmp" href="/design/cheat-sheet/"><b>Tra nhanh</b><span>Vấn đề → pattern nên dùng</span></Link> </div>
+            </div>
+            <div className="group g-system">
+              <div className="g-head"><span className="g-tag">Giữa các service</span><h2>System design</h2></div>
+              <p>Cách các service ghép lại với nhau: pattern giữa service, SSO, proxy, gateway và load balancer.</p>
+              <div className="g-list"> <Link className="g-item" href="/system/microservice/"><b>Pattern microservice</b><span>Saga, Outbox, CQRS, Circuit Breaker</span></Link> <Link className="g-item" href="/system/sso/"><b>SSO &amp; Microservice</b><span>Một lần đăng nhập cho nhiều service</span></Link> <Link className="g-item" href="/system/edge/"><b>Proxy, Gateway, LB</b><span>Đường đi của request từ ngoài vào service</span></Link> </div>
             </div>
             <div className="group g-conc">
               <div className="g-head"><span className="g-tag">Dữ liệu dùng chung</span><h2>Đồng thời</h2></div>

@@ -6,7 +6,8 @@ Ghi chú học backend bằng tiếng Việt, viết bằng **Next.js (App Route
 |---|---|
 | API (đồng bộ) | REST, GraphQL, gRPC, so sánh |
 | Messaging (bất đồng bộ) | Kafka, RabbitMQ, NATS, so sánh |
-| Thiết kế | OOP, SOLID, 23 pattern GoF, pattern microservice, Clean Architecture, tra nhanh |
+| Thiết kế | OOP, SOLID, 23 pattern GoF, Clean Architecture, tra nhanh |
+| System design | Pattern microservice, SSO, proxy / gateway / load balancer |
 | Đồng thời | Race condition, isolation level, pessimistic/optimistic lock, SKIP LOCKED, distributed lock |
 | Vận hành | Logging, structured logging, tự viết logger, observability |
 | Go | Phiên bản, runtime GMP, channel & context, bộ nhớ & GC, slice/map/interface, production, phỏng vấn |

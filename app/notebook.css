@@ -202,6 +202,7 @@ pre.code code{background:none;padding:0;font-size:inherit}
 .g-msg .g-item:hover{border-color:var(--warn)}
 .g-item.g-cmp{background:none;border-style:dashed}
 .dot.design{background:var(--new)}
+.dot.system{background:var(--new)}
 .dot.conc{background:var(--bad)}
 .dot.ops{background:var(--ok)}
 .dot.deploy{background:var(--deploy)}
@@ -225,9 +226,9 @@ pre.code code{background:none;padding:0;font-size:inherit}
 .subnav[data-group="conc"]{--grp:var(--bad)}
 .g-conc .g-tag{background:var(--bad-soft);color:var(--bad)}
 .g-conc .g-item:hover{border-color:var(--bad)}
-.subnav[data-group="design"]{--grp:var(--new)}
-.g-design .g-tag{background:var(--new-soft);color:var(--new)}
-.g-design .g-item:hover{border-color:var(--new)}
+.subnav[data-group="design"],.subnav[data-group="system"]{--grp:var(--new)}
+.g-design .g-tag,.g-system .g-tag{background:var(--new-soft);color:var(--new)}
+.g-design .g-item:hover,.g-system .g-item:hover{border-color:var(--new)}
 .s-bad2{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
 h2 small.vn{font-size:14px;font-weight:500;color:var(--muted)}
 .pp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}

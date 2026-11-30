@@ -44,7 +44,7 @@ export default function HomePage() {
             </table>
           </div>
           <h3>How many load-balancing layers one request crosses</h3>
-          <p>Take the order request <code>POST shopbanhang.com/gateway/api/orders</code>. <b>L4</b> (Layer 4, transport layer) only spreads TCP (Transmission Control Protocol) connections by IP and port, so it is very fast; <b>L7</b> (Layer 7, application layer) reads HTTP (path, headers) to decide the route. The differences between these components are on the <Link className="plink" href="/en/design/edge/">Reverse Proxy, API Gateway, Load Balancer</Link> page. Example addresses: the UI at <code>shopbanhang.com</code>, the BFF at <code>shopbanhang.com/gateway/api/...</code>, and the BE services, which the BFF calls internally over gRPC (at <code>/api/v1/...</code> if the BE also exposes REST).</p>
+          <p>Take the order request <code>POST shopbanhang.com/gateway/api/orders</code>. <b>L4</b> (Layer 4, transport layer) only spreads TCP (Transmission Control Protocol) connections by IP and port, so it is very fast; <b>L7</b> (Layer 7, application layer) reads HTTP (path, headers) to decide the route. The differences between these components are on the <Link className="plink" href="/en/system/edge/">Reverse Proxy, API Gateway, Load Balancer</Link> page. Example addresses: the UI at <code>shopbanhang.com</code>, the BFF at <code>shopbanhang.com/gateway/api/...</code>, and the BE services, which the BFF calls internally over gRPC (at <code>/api/v1/...</code> if the BE also exposes REST).</p>
           <div className="tbl">
             <table>
               <thead>
@@ -121,7 +121,7 @@ export default function HomePage() {
               </tbody>
             </table>
           </div>
-          <div className="note tip">Details on each part: <Link className="plink" href="/en/messaging/kafka/">Kafka</Link> (partitions, consumer groups), <Link className="plink" href="/en/concurrency/distributed-lock/">Distributed lock</Link> and <Link className="plink" href="/en/concurrency/db-lock/">Locks in the DB</Link> (never oversell), <Link className="plink" href="/en/design/microservice/">Microservice patterns</Link> (Saga, Outbox, Circuit Breaker).</div>
+          <div className="note tip">Details on each part: <Link className="plink" href="/en/messaging/kafka/">Kafka</Link> (partitions, consumer groups), <Link className="plink" href="/en/concurrency/distributed-lock/">Distributed lock</Link> and <Link className="plink" href="/en/concurrency/db-lock/">Locks in the DB</Link> (never oversell), <Link className="plink" href="/en/system/microservice/">Microservice patterns</Link> (Saga, Outbox, Circuit Breaker).</div>
         </section>
         <section>
           <h2>Five areas of knowledge</h2>

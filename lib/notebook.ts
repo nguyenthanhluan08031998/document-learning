@@ -23,8 +23,8 @@ export const AREAS: Area[] = [
   { id: "interview", label: "Phỏng vấn", hint: "Câu hỏi thường gặp", hintEn: "Interview" },
 ];
 
-export type GroupId = "api" | "messaging" | "design" | "concurrency" | "operations" | "deploy" | "git" | "db" | "ai" | "golang" | "js"
-  | "interview-fe" | "interview-be" | "interview-db" | "interview-devops" | "interview-ai" | "interview-messaging";
+export type GroupId = "api" | "messaging" | "design" | "system" | "concurrency" | "operations" | "deploy" | "git" | "db" | "ai" | "golang" | "js"
+  | "interview-fe" | "interview-be" | "interview-db" | "interview-devops" | "interview-ai" | "interview-messaging" | "interview-web";
 
 export interface NotebookPage {
   slug: string;
@@ -45,7 +45,7 @@ export interface NotebookGroup {
   labelEn: string;
   hintEn: string;
   /** CSS class suffix used for the coloured dot and active tab */
-  tone: "api" | "msg" | "design" | "conc" | "ops" | "deploy" | "git" | "db" | "ai" | "go" | "js";
+  tone: "api" | "msg" | "design" | "system" | "conc" | "ops" | "deploy" | "git" | "db" | "ai" | "go" | "js";
   pages: NotebookPage[];
 }
 
@@ -89,11 +89,16 @@ export const GROUPS: NotebookGroup[] = [
       { slug: "creational", label: "Creational" },
       { slug: "structural", label: "Structural" },
       { slug: "behavioral", label: "Behavioral" },
+      { slug: "clean-architecture", label: "Clean Architecture" },
+      { slug: "cheat-sheet", label: "Tra nhanh", labelEn: "Cheat sheet", aside: true },
+    ],
+  },
+  {
+    id: "system", area: "be", label: "System design", hint: "kiến trúc hệ thống", labelEn: "System design", hintEn: "architecture", tone: "system",
+    pages: [
       { slug: "microservice", label: "Microservice" },
       { slug: "sso", label: "SSO & Microservice" },
       { slug: "edge", label: "Proxy, Gateway, LB" },
-      { slug: "clean-architecture", label: "Clean Architecture" },
-      { slug: "cheat-sheet", label: "Tra nhanh", labelEn: "Cheat sheet", aside: true },
     ],
   },
   {
@@ -168,15 +173,13 @@ export const GROUPS: NotebookGroup[] = [
     ],
   },
   {
-    id: "interview-be", area: "interview", label: "Backend", hint: "node, nest, go, solid, pattern, http", labelEn: "Backend", hintEn: "node, nest, go, solid, patterns, http", tone: "api",
+    id: "interview-be", area: "interview", label: "Backend", hint: "node, nest, go, solid, pattern", labelEn: "Backend", hintEn: "node, nest, go, solid, patterns", tone: "api",
     pages: [
       { slug: "nodejs", label: "Node.js", section: "Ngôn ngữ & framework", sectionEn: "Languages & frameworks" },
       { slug: "nestjs", label: "NestJS" },
       { slug: "go", label: "Go" },
       { slug: "solid", label: "OOP & SOLID", section: "Thiết kế", sectionEn: "Design" },
       { slug: "design-patterns", label: "Design Pattern", labelEn: "Design patterns" },
-      { slug: "browser-flow", label: "Gõ URL → trang hiện ra", labelEn: "Typing a URL → page", section: "Web", sectionEn: "Web" },
-      { slug: "http-status", label: "HTTP status code" },
     ],
   },
   {
@@ -189,6 +192,13 @@ export const GROUPS: NotebookGroup[] = [
     id: "interview-messaging", area: "interview", label: "Messaging", hint: "kafka", labelEn: "Messaging", hintEn: "kafka", tone: "msg",
     pages: [
       { slug: "kafka", label: "Kafka" },
+    ],
+  },
+  {
+    id: "interview-web", area: "interview", label: "Web", hint: "http, dns, tcp/tls", labelEn: "Web", hintEn: "http, dns, tcp/tls", tone: "api",
+    pages: [
+      { slug: "browser-flow", label: "Gõ URL → trang hiện ra", labelEn: "Typing a URL → page" },
+      { slug: "http-status", label: "HTTP status code" },
     ],
   },
   {

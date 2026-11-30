@@ -81,11 +81,11 @@ export default function CheatSheetPage() {
                 </tr>
                 <tr>
                   <td>Transactions spanning several services</td>
-                  <td><Link className="plink" href="/en/design/microservice/#ms-saga">Saga</Link></td>
+                  <td><Link className="plink" href="/en/system/microservice/#ms-saga">Saga</Link></td>
                 </tr>
                 <tr>
                   <td>Who coordinates a multi-service process</td>
-                  <td><Link className="plink" href="/en/design/microservice/#ms-orch-choreo">Orchestration vs Choreography</Link></td>
+                  <td><Link className="plink" href="/en/system/microservice/#ms-orch-choreo">Orchestration vs Choreography</Link></td>
                 </tr>
                 <tr>
                   <td>Many workers taking jobs from one table</td>
@@ -93,27 +93,27 @@ export default function CheatSheetPage() {
                 </tr>
                 <tr>
                   <td>Write to the DB and send an event</td>
-                  <td><Link className="plink" href="/en/design/microservice/#ms-outbox">Transactional Outbox</Link></td>
+                  <td><Link className="plink" href="/en/system/microservice/#ms-outbox">Transactional Outbox</Link></td>
                 </tr>
                 <tr>
                   <td>Messages delivered twice</td>
-                  <td><Link className="plink" href="/en/design/microservice/#ms-idempotent-consumer">Idempotent Consumer</Link></td>
+                  <td><Link className="plink" href="/en/system/microservice/#ms-idempotent-consumer">Idempotent Consumer</Link></td>
                 </tr>
                 <tr>
                   <td>A dependency is slow or down</td>
-                  <td><Link className="plink" href="/en/design/microservice/#ms-circuit-breaker">Circuit Breaker + Retry</Link></td>
+                  <td><Link className="plink" href="/en/system/microservice/#ms-circuit-breaker">Circuit Breaker + Retry</Link></td>
                 </tr>
                 <tr>
                   <td>Complex, slow read screens</td>
-                  <td><Link className="plink" href="/en/design/microservice/#ms-cqrs">CQRS</Link></td>
+                  <td><Link className="plink" href="/en/system/microservice/#ms-cqrs">CQRS</Link></td>
                 </tr>
                 <tr>
                   <td>Full history, auditing</td>
-                  <td><Link className="plink" href="/en/design/microservice/#ms-event-sourcing">Event Sourcing</Link></td>
+                  <td><Link className="plink" href="/en/system/microservice/#ms-event-sourcing">Event Sourcing</Link></td>
                 </tr>
                 <tr>
                   <td>Gradually breaking up a monolith</td>
-                  <td><Link className="plink" href="/en/design/microservice/#ms-strangler">Strangler Fig</Link></td>
+                  <td><Link className="plink" href="/en/system/microservice/#ms-strangler">Strangler Fig</Link></td>
                 </tr>
                 <tr>
                   <td>Business logic tangled with the framework, hard to test</td>

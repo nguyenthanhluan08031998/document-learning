@@ -61,12 +61,12 @@ import designBehavioral from "./design/behavioral";
 import designCheatSheet from "./design/cheat-sheet";
 import designCleanArchitecture from "./design/clean-architecture";
 import designCreational from "./design/creational";
-import designMicroservice from "./design/microservice";
+import systemMicroservice from "./system/microservice";
 import designOop from "./design/oop";
 import designPrinciples from "./design/principles";
 import designStructural from "./design/structural";
-import designEdge from "./design/edge";
-import designSso from "./design/sso";
+import systemEdge from "./system/edge";
+import systemSso from "./system/sso";
 import be from "./be";
 import messagingCompare from "./messaging/compare";
 import messagingKafka from "./messaging/kafka";
@@ -112,12 +112,12 @@ export const PAGES: Record<string, ComponentType> = {
   "design/cheat-sheet": designCheatSheet,
   "design/clean-architecture": designCleanArchitecture,
   "design/creational": designCreational,
-  "design/microservice": designMicroservice,
+  "system/microservice": systemMicroservice,
   "design/oop": designOop,
   "design/principles": designPrinciples,
   "design/structural": designStructural,
-  "design/edge": designEdge,
-  "design/sso": designSso,
+  "system/edge": systemEdge,
+  "system/sso": systemSso,
   "be": be,
   "messaging/compare": messagingCompare,
   "messaging/kafka": messagingKafka,
@@ -136,8 +136,8 @@ export const PAGES: Record<string, ComponentType> = {
   "interview-be/solid": interviewSolid,
   "interview-be/design-patterns": interviewDesignPatterns,
   "interview-ai/llm": interviewAi,
-  "interview-be/http-status": interviewHttpStatus,
-  "interview-be/browser-flow": interviewBrowserFlow,
+  "interview-web/http-status": interviewHttpStatus,
+  "interview-web/browser-flow": interviewBrowserFlow,
   "interview-fe/web-security": interviewWebSecurity,
   "interview-devops/docker": deployDockerInterview,
   "interview-messaging/kafka": interviewKafka,

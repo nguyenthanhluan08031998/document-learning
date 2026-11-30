@@ -81,11 +81,11 @@ export default function CheatSheetPage() {
                 </tr>
                 <tr>
                   <td>Giao dịch qua nhiều service</td>
-                  <td><Link className="plink" href="/design/microservice/#ms-saga">Saga</Link></td>
+                  <td><Link className="plink" href="/system/microservice/#ms-saga">Saga</Link></td>
                 </tr>
                 <tr>
                   <td>Ai điều phối quy trình nhiều service</td>
-                  <td><Link className="plink" href="/design/microservice/#ms-orch-choreo">Orchestration vs Choreography</Link></td>
+                  <td><Link className="plink" href="/system/microservice/#ms-orch-choreo">Orchestration vs Choreography</Link></td>
                 </tr>
                 <tr>
                   <td>Nhiều worker cùng lấy việc từ một bảng</td>
@@ -93,27 +93,27 @@ export default function CheatSheetPage() {
                 </tr>
                 <tr>
                   <td>Vừa ghi DB vừa gửi sự kiện</td>
-                  <td><Link className="plink" href="/design/microservice/#ms-outbox">Transactional Outbox</Link></td>
+                  <td><Link className="plink" href="/system/microservice/#ms-outbox">Transactional Outbox</Link></td>
                 </tr>
                 <tr>
                   <td>Message bị giao trùng</td>
-                  <td><Link className="plink" href="/design/microservice/#ms-idempotent-consumer">Idempotent Consumer</Link></td>
+                  <td><Link className="plink" href="/system/microservice/#ms-idempotent-consumer">Idempotent Consumer</Link></td>
                 </tr>
                 <tr>
                   <td>Service phụ thuộc chậm hoặc chết</td>
-                  <td><Link className="plink" href="/design/microservice/#ms-circuit-breaker">Circuit Breaker + Retry</Link></td>
+                  <td><Link className="plink" href="/system/microservice/#ms-circuit-breaker">Circuit Breaker + Retry</Link></td>
                 </tr>
                 <tr>
                   <td>Màn hình đọc phức tạp, chậm</td>
-                  <td><Link className="plink" href="/design/microservice/#ms-cqrs">CQRS</Link></td>
+                  <td><Link className="plink" href="/system/microservice/#ms-cqrs">CQRS</Link></td>
                 </tr>
                 <tr>
                   <td>Cần lịch sử đầy đủ, kiểm toán</td>
-                  <td><Link className="plink" href="/design/microservice/#ms-event-sourcing">Event Sourcing</Link></td>
+                  <td><Link className="plink" href="/system/microservice/#ms-event-sourcing">Event Sourcing</Link></td>
                 </tr>
                 <tr>
                   <td>Tách dần monolith</td>
-                  <td><Link className="plink" href="/design/microservice/#ms-strangler">Strangler Fig</Link></td>
+                  <td><Link className="plink" href="/system/microservice/#ms-strangler">Strangler Fig</Link></td>
                 </tr>
                 <tr>
                   <td>Nghiệp vụ dính chặt vào framework, khó test</td>
