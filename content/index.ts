@@ -4,6 +4,7 @@ import dbDynamodb from "./db/dynamodb";
 import dbMongodb from "./db/mongodb";
 import dbMysql from "./db/mysql";
 import dbPostgresql from "./db/postgresql";
+import dbQueryOrder from "./db/query-order";
 import deployCicdEc2 from "./deploy/cicd-ec2";
 import deployDocker from "./deploy/docker";
 import interviewJsTs from "./interview/js-ts";
@@ -130,6 +131,7 @@ export const PAGES: Record<string, ComponentType> = {
   "db/mongodb": dbMongodb,
   "db/mysql": dbMysql,
   "db/postgresql": dbPostgresql,
+  "db/query-order": dbQueryOrder,
   "deploy/cicd-ec2": deployCicdEc2,
   "deploy/docker": deployDocker,
   "interview-db/database": interviewDatabase,
@@ -142,7 +144,7 @@ export const PAGES: Record<string, ComponentType> = {
   "interview-fe/web-security": interviewWebSecurity,
   "interview-devops/docker": deployDockerInterview,
   "interview-messaging/kafka": interviewKafka,
-  "interview-be/system-design": interviewSystemDesign,
+  "interview-system/system-design": interviewSystemDesign,
   "interview-fe/js-ts": interviewJsTs,
   "interview-be/nodejs": interviewNodejs,
   "interview-fe/react": interviewReact,

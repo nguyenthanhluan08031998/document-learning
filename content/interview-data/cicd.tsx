@@ -13,6 +13,7 @@ const OIDC = "https://docs.github.com/en/actions/security-for-github-actions/sec
 const ARTIFACT = "https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/storing-and-sharing-data-from-a-workflow";
 const CONCURRENCY = "https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/control-the-concurrency-of-workflows-and-jobs";
 const K8S = "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-update-deployment";
+const CANARY = "https://argo-rollouts.readthedocs.io/en/stable/features/canary/";
 
 export default function build(l: Locale): InterviewData {
   const t = (vi: string, en: string) => (l === "vi" ? vi : en);
@@ -177,6 +178,44 @@ runs-on: \${{ matrix.os }}   # ${t("4 job chạy song song", "4 jobs in parallel
           { title: "100%", sub: "v2" },
         ]} caption={t("Chỉ số xấu ở bước nào thì quay về v1.", "If metrics go bad at any step, go back to v1.")} />,
         href: K8S, label: "Kubernetes rolling update",
+      },
+      {
+        q: t("Canary deployment là gì và có lợi ích gì?", "What is a canary deployment and what are its benefits?"),
+        a: [
+          t(
+            "Canary deployment là cách phát hành bản mới cho một nhóm nhỏ người dùng trước (ví dụ 5% traffic), trong khi phần còn lại vẫn dùng bản cũ. Theo dõi tỉ lệ lỗi, độ trễ và chỉ số nghiệp vụ; ổn thì tăng dần lên 25%, 50%, 100%, xấu thì đưa traffic về bản cũ. Tên gọi lấy từ con chim hoàng yến mang vào hầm mỏ để báo hiệu khí độc: nhóm nhỏ này là “con chim” báo lỗi sớm.",
+            "A canary deployment releases the new version to a small group of users first (say 5% of traffic) while everyone else stays on the old version. You watch error rate, latency and business metrics; if healthy you ramp up to 25%, 50%, 100%, and if not you send traffic back to the old version. The name comes from the canary taken into coal mines to warn of toxic gas: the small group is the “canary” that reveals problems early.",
+          ),
+        ],
+        points: [
+          { title: t("Giảm rủi ro", "Lower risk"), body: t("lỗi chỉ ảnh hưởng một phần nhỏ người dùng thay vì tất cả", "a bug affects a small share of users instead of everyone") },
+          { title: t("Thử trên traffic thật", "Test on real traffic"), body: t("bắt được lỗi mà môi trường staging không có (dữ liệu thật, tải thật)", "catches problems staging cannot show (real data, real load)") },
+          { title: t("Rollback nhanh", "Fast rollback"), body: t("chỉ cần chuyển tỉ lệ traffic về 0%, không phải build hay deploy lại", "just set the traffic share back to 0%, no rebuild or redeploy") },
+          { title: t("Tốn ít tài nguyên hơn blue-green", "Cheaper than blue-green"), body: t("chỉ cần thêm một vài instance cho bản mới, không phải nhân đôi cả môi trường", "only a few extra instances for the new version, not a duplicated environment") },
+          { title: t("Quyết định dựa trên số liệu", "Data-driven"), body: t("tăng tỉ lệ khi chỉ số tốt, có thể tự động hoá", "increase the share only while metrics look good, and it can be automated") },
+        ],
+        table: {
+          head: [t("Cách", "Strategy"), t("Ai bị ảnh hưởng khi lỗi", "Who is hit by a bug"), t("Tài nguyên thêm", "Extra resources")],
+          rows: [
+            ["Rolling", t("Dần dần nhiều người", "A growing share, gradually"), t("Ít", "Low")],
+            ["Blue-green", t("Tất cả, sau khi chuyển", "Everyone, after the switch"), t("Gấp đôi", "Double")],
+            ["Canary", t("Chỉ nhóm nhỏ", "Only the small group"), t("Ít", "Low")],
+          ],
+        },
+        note: t(
+          "Điều kiện: cần monitoring tốt (không có số liệu thì không biết bản mới ổn hay không), bản mới và bản cũ phải chạy song song được với cùng database (migration phải tương thích ngược), và cần cách chia traffic (load balancer, service mesh, feature flag).",
+          "Requirements: good monitoring (without metrics you cannot tell if the new version is healthy), old and new versions must run side by side on the same database (migrations must be backward compatible), and a way to split traffic (load balancer, service mesh, feature flag).",
+        ),
+        code: { lang: "yaml", src: `# ${t("Ví dụ Argo Rollouts: tăng dần 10% → 50% → 100%, dừng chờ kiểm tra giữa các bước", "Argo Rollouts example: ramp 10% → 50% → 100%, pausing between steps for checks")}
+strategy:
+  canary:
+    steps:
+      - setWeight: 10
+      - pause: { duration: 5m }
+      - setWeight: 50
+      - pause: { duration: 10m }
+      - setWeight: 100` },
+        href: CANARY, label: "Argo Rollouts: canary",
       },
       {
         q: t("Rollback khi deploy lỗi thế nào?", "How do you roll back a bad deploy?"),

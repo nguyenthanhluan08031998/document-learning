@@ -13,6 +13,9 @@ const LIMIT = "https://www.postgresql.org/docs/current/queries-limit.html";
 const REPL = "https://www.postgresql.org/docs/current/high-availability.html";
 const MONGO = "https://www.mongodb.com/docs/manual/data-modeling/";
 const PARTITION = "https://www.postgresql.org/docs/current/ddl-partitioning.html";
+const SELECT = "https://www.postgresql.org/docs/current/sql-select.html";
+const GROUPBY = "https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-GROUP";
+const WINDOW = "https://www.postgresql.org/docs/current/tutorial-window.html";
 
 export default function build(l: Locale): InterviewData {
   const t = (vi: string, en: string) => (l === "vi" ? vi : en);
@@ -207,6 +210,79 @@ SELECT * FROM orders WHERE id < $last_id ORDER BY id DESC LIMIT 20;` },
 CREATE TABLE orders_2026_11 PARTITION OF orders
   FOR VALUES FROM ('2026-11-01') TO ('2026-12-01');` },
         href: PARTITION, label: "Table partitioning",
+      },
+      {
+        q: t("Một câu SELECT được chạy theo thứ tự nào?", "In what order does a SELECT statement run?"),
+        a: t(
+          "Thứ tự logic: FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT. Câu lệnh viết SELECT đầu tiên nhưng được hiểu bắt đầu từ FROM: database cần biết lấy dữ liệu từ đâu trước khi lọc, gom nhóm hay tính cột.",
+          "The logical order is FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT. The statement is written with SELECT first but evaluated starting from FROM: the database must know where the data comes from before it filters, groups or computes columns.",
+        ),
+        diagram: <Flow id="dbqo" label={t("Thứ tự chạy của SELECT", "SELECT execution order")} steps={[
+          { title: "FROM / JOIN" },
+          { title: "WHERE" },
+          { title: "GROUP BY" },
+          { title: "HAVING" },
+          { title: "SELECT", hl: true },
+          { title: "ORDER BY" },
+          { title: "LIMIT" },
+        ]} caption={t("Mỗi bước nhận kết quả của bước trước. DISTINCT nằm giữa SELECT và ORDER BY.", "Each step takes the previous step's result. DISTINCT sits between SELECT and ORDER BY.")} />,
+        href: SELECT, label: "SELECT",
+      },
+      {
+        q: t("WHERE khác HAVING ở chỗ nào?", "How does WHERE differ from HAVING?"),
+        a: t(
+          "WHERE lọc từng dòng trước khi gom nhóm nên không dùng được hàm gộp. HAVING lọc cả nhóm sau GROUP BY nên dùng được count(), sum(). Điều kiện không cần hàm gộp thì đặt ở WHERE vì lọc sớm thì ít dòng phải đi vào bước gom nhóm.",
+          "WHERE filters individual rows before grouping, so aggregate functions are not allowed there. HAVING filters whole groups after GROUP BY, so count() and sum() work. Put conditions that need no aggregate in WHERE: filtering early means fewer rows enter the grouping step.",
+        ),
+        code: { lang: "sql", src: `SELECT customer_id, count(*)
+FROM orders
+WHERE status = 'paid'            -- ${t("lọc dòng trước", "filter rows first")}
+GROUP BY customer_id
+HAVING count(*) >= 3;            -- ${t("rồi lọc nhóm", "then filter groups")}` },
+        href: GROUPBY, label: "GROUP BY and HAVING",
+      },
+      {
+        q: t("Vì sao alias dùng được ở ORDER BY nhưng không dùng được ở WHERE?", "Why can an alias be used in ORDER BY but not in WHERE?"),
+        a: t(
+          "Alias được tạo ở bước SELECT. WHERE chạy trước SELECT nên chưa biết alias, còn ORDER BY chạy sau SELECT nên thấy được. Cách xử lý ở WHERE: lặp lại biểu thức, hoặc bọc trong subquery/CTE (Common Table Expression, bảng tạm đặt tên bằng WITH) rồi lọc ở ngoài. Với HAVING và GROUP BY thì tuỳ database (PostgreSQL cho alias ở GROUP BY, không ở HAVING; MySQL cho cả hai) nên viết lặp lại biểu thức sẽ chạy được mọi nơi.",
+          "Aliases are created in the SELECT step. WHERE runs before SELECT so it does not know them, while ORDER BY runs after SELECT and sees them. In WHERE, repeat the expression or wrap it in a subquery or CTE (Common Table Expression, a named temporary result defined with WITH) and filter outside. For HAVING and GROUP BY it depends on the database (PostgreSQL allows aliases in GROUP BY but not HAVING; MySQL allows both), so repeating the expression works everywhere.",
+        ),
+        code: { lang: "sql", src: `-- ${t("lỗi: column \"tax\" does not exist", "error: column \"tax\" does not exist")}
+SELECT total * 0.1 AS tax FROM orders WHERE tax > 100000;
+
+-- ${t("đúng: bọc trong CTE", "fine: wrap in a CTE")}
+WITH t AS (SELECT total * 0.1 AS tax FROM orders)
+SELECT * FROM t WHERE tax > 100000;` },
+        href: SELECT, label: "SELECT",
+      },
+      {
+        q: t("Vì sao không lọc theo window function trong WHERE được?", "Why can't you filter on a window function in WHERE?"),
+        a: t(
+          "Window function (hàm cửa sổ như rank() OVER) được tính ở bước SELECT, sau WHERE, GROUP BY và HAVING. Lúc WHERE chạy thì giá trị đó chưa tồn tại. Muốn lọc theo rank thì bọc câu lệnh trong subquery hoặc CTE rồi đặt WHERE ở ngoài.",
+          "A window function (such as rank() OVER) is computed in the SELECT step, after WHERE, GROUP BY and HAVING. When WHERE runs the value does not exist yet. To filter by rank, wrap the query in a subquery or CTE and put WHERE outside.",
+        ),
+        code: { lang: "sql", src: `SELECT * FROM (
+  SELECT *, rank() OVER (PARTITION BY customer_id ORDER BY total DESC) AS rnk
+  FROM orders
+) t
+WHERE rnk = 1;   -- ${t("đơn lớn nhất của mỗi khách", "each customer's largest order")}` },
+        href: WINDOW, label: "Window functions",
+      },
+      {
+        q: t("Thứ tự logic có phải thứ tự database thật sự chạy không?", "Is the logical order the order the database actually runs?"),
+        a: t(
+          "Không nhất thiết. Thứ tự logic định nghĩa ý nghĩa của câu lệnh; query planner được phép đảo bước (đẩy điều kiện xuống sát bảng để dùng index, lọc trước khi JOIN) miễn là kết quả giống hệt. Dùng thứ tự logic để suy ra câu lệnh đúng hay sai, dùng EXPLAIN ANALYZE để biết nó thực sự chạy thế nào.",
+          "Not necessarily. The logical order defines the meaning of the statement; the query planner may reorder steps (push conditions down to the table to use an index, filter before the JOIN) as long as the result is identical. Use the logical order to reason about correctness, and EXPLAIN ANALYZE to see what really runs.",
+        ),
+        href: EXPLAIN, label: "Using EXPLAIN",
+      },
+      {
+        q: t("LIMIT mà không có ORDER BY thì kết quả thế nào?", "What does LIMIT return without ORDER BY?"),
+        a: t(
+          "LIMIT chạy cuối cùng, cắt những dòng đang có. Không có ORDER BY thì thứ tự dòng không được đảm bảo, nên kết quả là những dòng bất kỳ và có thể khác nhau giữa các lần chạy. Muốn top N hoặc phân trang ổn định thì phải có ORDER BY, thêm cột duy nhất như id để phá thế hoà.",
+          "LIMIT runs last and cuts whatever rows are there. Without ORDER BY the row order is not guaranteed, so you get arbitrary rows that may differ between runs. For a top N or stable pagination you need ORDER BY, plus a unique column such as id to break ties.",
+        ),
+        href: LIMIT, label: "LIMIT and OFFSET",
       },
     ],
   };

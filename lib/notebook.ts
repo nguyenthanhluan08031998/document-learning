@@ -24,7 +24,7 @@ export const AREAS: Area[] = [
 ];
 
 export type GroupId = "api" | "messaging" | "design" | "system" | "concurrency" | "operations" | "deploy" | "git" | "db" | "ai" | "golang" | "js"
-  | "interview-fe" | "interview-be" | "interview-db" | "interview-devops" | "interview-ai" | "interview-messaging" | "interview-web";
+  | "interview-fe" | "interview-be" | "interview-db" | "interview-devops" | "interview-ai" | "interview-messaging" | "interview-system" | "interview-web";
 
 export interface NotebookPage {
   slug: string;
@@ -156,6 +156,7 @@ export const GROUPS: NotebookGroup[] = [
   {
     id: "db", area: "database", label: "Database", hint: "SQL, NoSQL", labelEn: "Database", hintEn: "SQL, NoSQL", tone: "db",
     pages: [
+      { slug: "query-order", label: "Thứ tự chạy query", labelEn: "Query order" },
       { slug: "postgresql", label: "PostgreSQL" },
       { slug: "mysql", label: "MySQL" },
       { slug: "mongodb", label: "MongoDB" },
@@ -180,7 +181,6 @@ export const GROUPS: NotebookGroup[] = [
       { slug: "go", label: "Go" },
       { slug: "solid", label: "OOP & SOLID", section: "Thiết kế", sectionEn: "Design" },
       { slug: "design-patterns", label: "Design Pattern", labelEn: "Design patterns" },
-      { slug: "system-design", label: "System design", section: "Hệ thống", sectionEn: "Systems" },
     ],
   },
   {
@@ -193,6 +193,12 @@ export const GROUPS: NotebookGroup[] = [
     id: "interview-messaging", area: "interview", label: "Messaging", hint: "kafka", labelEn: "Messaging", hintEn: "kafka", tone: "msg",
     pages: [
       { slug: "kafka", label: "Kafka" },
+    ],
+  },
+  {
+    id: "interview-system", area: "interview", label: "System design", hint: "thiết kế hệ thống", labelEn: "System design", hintEn: "architecture", tone: "system",
+    pages: [
+      { slug: "system-design", label: "System design" },
     ],
   },
   {
