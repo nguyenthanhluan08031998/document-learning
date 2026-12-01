@@ -3,7 +3,8 @@ import type { InterviewData } from "@/components/InterviewList";
 import type { Locale } from "@/lib/notebook";
 
 const INDEX = "https://www.postgresql.org/docs/current/indexes-types.html";
-const MULTI = "https://www.postgresql.org/docs/current/indexes-multicolumn.html";
+const FK = "https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-FK";
+const MULTI ="https://www.postgresql.org/docs/current/indexes-multicolumn.html";
 const ISO = "https://www.postgresql.org/docs/current/transaction-iso.html";
 const MVCC = "https://www.postgresql.org/docs/current/mvcc-intro.html";
 const LOCK = "https://www.postgresql.org/docs/current/explicit-locking.html";
@@ -51,6 +52,20 @@ COMMIT;  -- ${t("lỗi ở giữa thì ROLLBACK, không ai mất tiền", "an er
 -- ${t("giờ truy vấn này dùng Index Scan thay vì Seq Scan", "this query now uses an Index Scan instead of a Seq Scan")}
 SELECT * FROM orders WHERE user_id = 42;` },
         href: INDEX, label: "Index types",
+      },
+      {
+        q: t("PostgreSQL có tự tạo index cho khóa ngoại (FK) không?", "Does PostgreSQL automatically index foreign keys (FK)?"),
+        a: t(
+          "Không. Cột được tham chiếu (bảng cha, PRIMARY KEY hoặc UNIQUE) có index sẵn vì ràng buộc đó tự tạo index. Cột khóa ngoại ở bảng con thì không, phải tự tạo. Thiếu index thì JOIN theo FK chậm, và khi DELETE/UPDATE ở bảng cha, PostgreSQL phải quét toàn bộ bảng con (Seq Scan) để kiểm tra ràng buộc, dễ gây chậm và giữ lock lâu. Khác biệt giữa các hệ: MySQL/MariaDB (InnoDB) tự tạo; PostgreSQL, SQL Server, Oracle, SQLite thì không. Ngoại lệ: bảng con rất nhỏ hoặc không bao giờ join/xóa theo cột đó.",
+          "No. The referenced column (parent table, PRIMARY KEY or UNIQUE) is already indexed because that constraint creates an index. The foreign key column in the child table is not, so you create it yourself. Without it, JOINs on the FK are slow, and a DELETE/UPDATE on the parent table makes PostgreSQL scan the whole child table (Seq Scan) to check the constraint, which is slow and can hold locks longer. Across systems: MySQL/MariaDB (InnoDB) create it automatically; PostgreSQL, SQL Server, Oracle and SQLite do not. Exception: a tiny child table, or a column you never join or delete by.",
+        ),
+        code: { lang: "sql", src: `CREATE TABLE orders (
+  id          bigint PRIMARY KEY,
+  customer_id bigint NOT NULL REFERENCES customers (id)   -- ${t("không có index tự động", "no automatic index")}
+);
+
+CREATE INDEX CONCURRENTLY idx_orders_customer_id ON orders (customer_id);  -- ${t("không khóa bảng khi tạo", "does not lock the table while building")}` },
+        href: FK, label: "Foreign keys",
       },
       {
         q: t("Composite index (a, b) dùng được cho truy vấn nào?", "Which queries can a composite index (a, b) serve?"),
@@ -283,6 +298,26 @@ WHERE rnk = 1;   -- ${t("đơn lớn nhất của mỗi khách", "each customer'
           "LIMIT runs last and cuts whatever rows are there. Without ORDER BY the row order is not guaranteed, so you get arbitrary rows that may differ between runs. For a top N or stable pagination you need ORDER BY, plus a unique column such as id to break ties.",
         ),
         href: LIMIT, label: "LIMIT and OFFSET",
+      },
+      {
+        q: t("Database xử lý request tuần tự hay đồng thời? Lock do ai đặt?", "Does the database handle requests one by one or concurrently? Who takes the locks?"),
+        a: [
+          t(
+            "Đồng thời. Mỗi kết nối chạy một session riêng, nhiều query chạy cùng lúc. MVCC giữ nhiều phiên bản của một dòng nên đọc không chặn ghi và ghi không chặn đọc. Chỉ khi hai transaction cùng sửa một dòng thì cái đến sau mới chờ cái trước.",
+            "Concurrently. Each connection runs its own session and many queries run at once. MVCC keeps several versions of a row so reads do not block writes and writes do not block reads. Only when two transactions modify the same row does the later one wait for the earlier.",
+          ),
+          t(
+            "Database tự đặt row lock khi UPDATE/DELETE và nhả khi commit hoặc rollback. SELECT thường không đặt row lock, nó đọc một snapshot. Chỉ khi đọc rồi mới quyết định ghi (trừ tồn kho, rút tiền) thì bạn mới phải tự yêu cầu bằng SELECT … FOR UPDATE, hoặc dùng optimistic lock, hoặc gộp điều kiện vào lệnh UPDATE.",
+            "The database takes row locks itself on UPDATE/DELETE and releases them on commit or rollback. A plain SELECT takes no row lock; it reads a snapshot. Only when you read first and then decide to write (stock, withdrawals) must you ask for one with SELECT … FOR UPDATE, use optimistic locking, or fold the condition into the UPDATE.",
+          ),
+        ],
+        code: { lang: "sql", src: `-- ${t("một lệnh duy nhất: database tự khóa dòng, an toàn", "single statement: the database locks the row, safe")}
+UPDATE products SET stock = stock - 1 WHERE id = 7 AND stock > 0;` },
+        note: t(
+          "Chi tiết PostgreSQL: SELECT vẫn lấy lock cấp bảng ACCESS SHARE, chỉ xung đột với ACCESS EXCLUSIVE (như DROP TABLE), không cản INSERT/UPDATE/DELETE.",
+          "PostgreSQL detail: SELECT still takes the table-level ACCESS SHARE lock, which conflicts only with ACCESS EXCLUSIVE (such as DROP TABLE) and never blocks INSERT/UPDATE/DELETE.",
+        ),
+        href: MVCC, label: "MVCC introduction",
       },
     ],
   };

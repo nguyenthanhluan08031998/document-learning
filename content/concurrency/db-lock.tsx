@@ -12,6 +12,7 @@ export default function DbLockPage() {
           <li><a href="#lk-deadlock"><span>04</span>Deadlock</a></li>
           <li><a href="#lk-optimistic"><span>05</span>Optimistic lock</a></li>
           <li><a href="#lk-vs"><span>06</span>Pessimistic vs Optimistic</a></li>
+          <li><a href="#lk-who"><span>07</span>Ai đặt lock</a></li>
         </ol>
       </nav>
       <main>
@@ -309,6 +310,39 @@ await pool.query(\`
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section id="lk-who">
+          <h2><span className="n">07</span>Ai đặt lock? SELECT có khóa không?</h2>
+          <p><b>Database tự đặt lock khi ghi, bạn chỉ tự yêu cầu khi đọc rồi mới quyết định ghi.</b> Nhiều request vẫn chạy đồng thời; chỉ phần tranh chấp cùng một dòng mới phải chờ nhau.</p>
+          <div className="tbl">
+            <table>
+              <thead>
+                <tr><th>Câu lệnh</th><th>Lock trên dòng</th><th>Ai đặt</th></tr>
+              </thead>
+              <tbody>
+                <tr><td className="m"><code>SELECT … WHERE</code></td><td>Không có</td><td>Đọc một snapshot nhờ MVCC</td></tr>
+                <tr><td className="m"><code>UPDATE</code>, <code>DELETE</code></td><td>Row lock trên các dòng bị sửa</td><td>Database tự đặt, tự nhả khi commit hoặc rollback</td></tr>
+                <tr><td className="m"><code>SELECT … FOR UPDATE</code> / <code>FOR SHARE</code></td><td>Row lock như sắp sửa dòng đó</td><td>Bạn tự yêu cầu</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul className="plain">
+            <li><b>Đọc không chặn ghi, ghi không chặn đọc.</b> Tài liệu PostgreSQL: “reading never blocks writing and writing never blocks reading”. Nguồn: <a className="plink" href="https://www.postgresql.org/docs/current/mvcc-intro.html" target="_blank" rel="noreferrer">MVCC Introduction</a>.</li>
+            <li><b>Row lock chỉ cản người ghi và người khóa cùng dòng.</b> “Row-level locks do not affect data querying; they block only writers and lockers to the same row.” Nguồn: <a className="plink" href="https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS" target="_blank" rel="noreferrer">Row-Level Locks</a>.</li>
+            <li><b>Lock nhả khi transaction kết thúc.</b> “Row-level locks are released at transaction end or during savepoint rollback.” Nguồn: <a className="plink" href="https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS" target="_blank" rel="noreferrer">Row-Level Locks</a>.</li>
+            <li><b>SELECT vẫn lấy một lock cấp bảng rất nhẹ</b> (<code>ACCESS SHARE</code>), chỉ xung đột với <code>ACCESS EXCLUSIVE</code> (như <code>DROP TABLE</code>), không cản <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>. Nguồn: <a className="plink" href="https://www.postgresql.org/docs/current/explicit-locking.html" target="_blank" rel="noreferrer">Table-Level Locks</a>.</li>
+          </ul>
+          <Code lang="sql">{`-- Một lệnh duy nhất: database tự khóa dòng, bạn không cần làm gì
+UPDATE products SET stock = stock - 1 WHERE id = 7 AND stock > 0;
+
+-- Đọc rồi mới quyết định ghi: phải tự xin khóa dòng
+BEGIN;
+SELECT stock FROM products WHERE id = 7 FOR UPDATE;
+-- code kiểm tra stock rồi mới ghi
+UPDATE products SET stock = stock - 1 WHERE id = 7;
+COMMIT;`}</Code>
+          <div className="note tip">Các tên lock ở đây theo PostgreSQL. Database khác (MySQL InnoDB, SQL Server) cũng dùng row lock khi ghi nhưng chi tiết và mức cô lập mặc định khác nhau.</div>
         </section>
       </main>
     </div>

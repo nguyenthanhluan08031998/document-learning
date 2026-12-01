@@ -12,6 +12,7 @@ export default function DbLockPage() {
           <li><a href="#lk-deadlock"><span>04</span>Deadlock</a></li>
           <li><a href="#lk-optimistic"><span>05</span>Optimistic lock</a></li>
           <li><a href="#lk-vs"><span>06</span>Pessimistic vs Optimistic</a></li>
+          <li><a href="#lk-who"><span>07</span>Who takes the lock</a></li>
         </ol>
       </nav>
       <main>
@@ -309,6 +310,39 @@ await pool.query(\`
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section id="lk-who">
+          <h2><span className="n">07</span>Who takes the lock? Does SELECT lock?</h2>
+          <p><b>The database takes locks automatically when writing; you only ask for one when you read first and then decide to write.</b> Many requests still run at the same time; only those fighting over the same row wait for each other.</p>
+          <div className="tbl">
+            <table>
+              <thead>
+                <tr><th>Statement</th><th>Row lock</th><th>Who takes it</th></tr>
+              </thead>
+              <tbody>
+                <tr><td className="m"><code>SELECT … WHERE</code></td><td>None</td><td>Reads a snapshot through MVCC</td></tr>
+                <tr><td className="m"><code>UPDATE</code>, <code>DELETE</code></td><td>Row lock on the modified rows</td><td>The database, released on commit or rollback</td></tr>
+                <tr><td className="m"><code>SELECT … FOR UPDATE</code> / <code>FOR SHARE</code></td><td>Row lock as if about to modify the row</td><td>You ask for it</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul className="plain">
+            <li><b>Reads do not block writes, writes do not block reads.</b> PostgreSQL docs: “reading never blocks writing and writing never blocks reading”. Source: <a className="plink" href="https://www.postgresql.org/docs/current/mvcc-intro.html" target="_blank" rel="noreferrer">MVCC Introduction</a>.</li>
+            <li><b>A row lock only blocks writers and lockers of the same row.</b> “Row-level locks do not affect data querying; they block only writers and lockers to the same row.” Source: <a className="plink" href="https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS" target="_blank" rel="noreferrer">Row-Level Locks</a>.</li>
+            <li><b>Locks are released when the transaction ends.</b> “Row-level locks are released at transaction end or during savepoint rollback.” Source: <a className="plink" href="https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS" target="_blank" rel="noreferrer">Row-Level Locks</a>.</li>
+            <li><b>SELECT still takes a very light table-level lock</b> (<code>ACCESS SHARE</code>) that conflicts only with <code>ACCESS EXCLUSIVE</code> (such as <code>DROP TABLE</code>) and never blocks <code>INSERT</code>, <code>UPDATE</code> or <code>DELETE</code>. Source: <a className="plink" href="https://www.postgresql.org/docs/current/explicit-locking.html" target="_blank" rel="noreferrer">Table-Level Locks</a>.</li>
+          </ul>
+          <Code lang="sql">{`-- A single statement: the database locks the row, nothing for you to do
+UPDATE products SET stock = stock - 1 WHERE id = 7 AND stock > 0;
+
+-- Read first, then decide to write: ask for the row lock yourself
+BEGIN;
+SELECT stock FROM products WHERE id = 7 FOR UPDATE;
+-- application code checks stock, then writes
+UPDATE products SET stock = stock - 1 WHERE id = 7;
+COMMIT;`}</Code>
+          <div className="note tip">Lock names here follow PostgreSQL. Other databases (MySQL InnoDB, SQL Server) also take row locks on writes, but details and the default isolation level differ.</div>
         </section>
       </main>
     </div>
