@@ -172,6 +172,10 @@ SELECT * FROM orders WHERE customer_id = 7 ORDER BY created_at DESC LIMIT 20;`}<
               </tbody>
             </table>
           </div>
+          <h3>Foreign keys (FK) are not indexed automatically</h3>
+          <p>PostgreSQL only creates an index for the parent side (<code>PRIMARY KEY</code>, <code>UNIQUE</code>). The foreign key (FK) column in the child table <b>needs an index you create yourself</b>. Without it, JOINs are slow, and a <code>DELETE</code>/<code>UPDATE</code> on the parent table scans the whole child table to check the constraint. MySQL/MariaDB (InnoDB) create it automatically; SQL Server, Oracle and SQLite, like PostgreSQL, do not.</p>
+          <Code lang="sql">{`-- orders.customer_id REFERENCES customers(id): no automatic index on the FK column
+CREATE INDEX CONCURRENTLY orders_customer_id ON orders (customer_id);`}</Code>
         </section>
 
         <section id="pg-mvcc">

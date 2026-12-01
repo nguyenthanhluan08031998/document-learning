@@ -172,6 +172,10 @@ SELECT * FROM orders WHERE customer_id = 7 ORDER BY created_at DESC LIMIT 20;`}<
               </tbody>
             </table>
           </div>
+          <h3>Khóa ngoại (FK) không tự có index</h3>
+          <p>PostgreSQL chỉ tự tạo index cho phía bảng cha (<code>PRIMARY KEY</code>, <code>UNIQUE</code>). Cột khóa ngoại (FK, foreign key) ở bảng con <b>phải tự tạo index</b>. Thiếu thì JOIN chậm, và khi <code>DELETE</code>/<code>UPDATE</code> ở bảng cha, PostgreSQL quét toàn bộ bảng con để kiểm tra ràng buộc. MySQL/MariaDB (InnoDB) thì tự tạo; SQL Server, Oracle, SQLite giống PostgreSQL là không.</p>
+          <Code lang="sql">{`-- orders.customer_id REFERENCES customers(id): no automatic index on the FK column
+CREATE INDEX CONCURRENTLY orders_customer_id ON orders (customer_id);`}</Code>
         </section>
 
         <section id="pg-mvcc">
