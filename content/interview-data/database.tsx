@@ -17,6 +17,9 @@ const PARTITION = "https://www.postgresql.org/docs/current/ddl-partitioning.html
 const SELECT = "https://www.postgresql.org/docs/current/sql-select.html";
 const GROUPBY = "https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-GROUP";
 const WINDOW = "https://www.postgresql.org/docs/current/tutorial-window.html";
+const RFC9562 = "https://www.rfc-editor.org/rfc/rfc9562";
+const PGUUID = "https://www.postgresql.org/docs/current/datatype-uuid.html";
+const MYUUID = "https://dev.mysql.com/doc/refman/8.4/en/miscellaneous-functions.html";
 
 export default function build(l: Locale): InterviewData {
   const t = (vi: string, en: string) => (l === "vi" ? vi : en);
@@ -318,6 +321,111 @@ UPDATE products SET stock = stock - 1 WHERE id = 7 AND stock > 0;` },
           "PostgreSQL detail: SELECT still takes the table-level ACCESS SHARE lock, which conflicts only with ACCESS EXCLUSIVE (such as DROP TABLE) and never blocks INSERT/UPDATE/DELETE.",
         ),
         href: MVCC, label: "MVCC introduction",
+      },
+      {
+        q: t("UUID là gì? Dài bao nhiêu bit, bao nhiêu byte?", "What is a UUID? How many bits and bytes?"),
+        a: [
+          t(
+            "UUID (Universally Unique Identifier) là số 128 bit dùng làm ID mà không cần nơi cấp phát tập trung. 128 bit = 16 byte. Trong đó 4 bit ghi số phiên bản và 2 bit ghi variant, còn 122 bit là dữ liệu. Dạng chuỗi có 32 chữ số hex và 4 dấu gạch nên dài 36 ký tự.",
+            "A UUID (Universally Unique Identifier) is a 128-bit number used as an ID without a central allocator. 128 bits = 16 bytes. 4 bits hold the version and 2 bits hold the variant, leaving 122 bits of data. The text form has 32 hex digits and 4 hyphens, so it is 36 characters.",
+          ),
+        ],
+        code: { lang: "text", src: `xxxxxxxx-xxxx-Vxxx-Nxxx-xxxxxxxxxxxx
+             ^
+             ${t("V là số phiên bản (4 = v4, 7 = v7)", "V is the version (4 = v4, 7 = v7)")}` },
+        href: RFC9562, label: "RFC 9562",
+      },
+      {
+        q: t("Các phiên bản UUID khác nhau chỗ nào?", "How do the UUID versions differ?"),
+        a: t(
+          "Mọi phiên bản đều 16 byte, chỉ khác cách dùng 122 bit. v1: timestamp + MAC (lộ MAC, không sắp xếp được theo thời gian). v3/v5: hash MD5/SHA-1 của namespace + tên, cùng đầu vào cho cùng UUID. v4: 122 bit ngẫu nhiên. v6: như v1 nhưng xếp lại byte để sắp xếp được. v7: 48 bit timestamp mili giây + 74 bit ngẫu nhiên, sắp xếp theo thời gian tạo. v8: tuỳ nhà cung cấp.",
+          "Every version is 16 bytes; they differ only in how the 122 bits are used. v1: timestamp + MAC (leaks the MAC, does not sort by time). v3/v5: MD5/SHA-1 hash of namespace + name, the same input gives the same UUID. v4: 122 random bits. v6: like v1 with the bytes reordered so it sorts. v7: 48-bit millisecond timestamp + 74 random bits, sorts by creation time. v8: vendor-defined.",
+        ),
+        table: {
+          head: ["Version", t("Cách tạo", "How it is made"), t("Sắp xếp theo thời gian", "Sorts by time")],
+          rows: [
+            ["v1", "timestamp + MAC", t("Không", "No")],
+            ["v4", t("ngẫu nhiên", "random"), t("Không", "No")],
+            ["v5", "SHA-1(namespace + name)", t("Không", "No")],
+            ["v6", t("v1 xếp lại byte", "v1 with bytes reordered"), t("Có", "Yes")],
+            ["v7", t("timestamp ms + ngẫu nhiên", "ms timestamp + random"), t("Có", "Yes")],
+          ],
+        },
+        href: RFC9562, label: "RFC 9562",
+      },
+      {
+        q: t("UUID v7 ra đời khi nào? Vì sao cần nó khi đã có v4?", "When did UUID v7 appear and why is it needed when v4 exists?"),
+        a: t(
+          "v7 được chuẩn hoá trong RFC 9562 (tháng 5/2024), thay RFC 4122 (2005); ý tưởng đã có trong các bản draft từ khoảng 2020 đến 2022. Cần nó vì v4 hoàn toàn ngẫu nhiên: không sắp xếp được theo thời gian, và khi làm khoá chính bảng SQL lớn thì insert rơi vào chỗ ngẫu nhiên trong index gây phân mảnh. v7 có timestamp ở đầu nên ID mới luôn lớn hơn ID cũ, insert luôn nối vào cuối.",
+          "v7 was standardised in RFC 9562 (May 2024), which replaces RFC 4122 (2005); the idea was in drafts from around 2020 to 2022. It is needed because v4 is fully random: it does not sort by time, and as the primary key of a large SQL table each insert lands at a random place in the index and causes fragmentation. v7 starts with a timestamp, so a newer ID is always larger and inserts always append at the end.",
+        ),
+        href: RFC9562, label: "RFC 9562",
+      },
+      {
+        q: t("Vì sao UUID v4 làm khoá chính có thể chậm trên bảng lớn?", "Why can a UUID v4 primary key be slow on a large table?"),
+        a: [
+          t(
+            "Trong InnoDB (MySQL) khoá chính là clustered index: dòng được lưu vật lý theo thứ tự khoá. Khoá ngẫu nhiên làm mỗi lần insert rơi vào một trang bất kỳ, gây tách trang (page split), phân mảnh và đọc ghi rải rác, cache kém hiệu quả khi bảng lớn hơn RAM.",
+            "In InnoDB (MySQL) the primary key is the clustered index: rows are stored physically in key order. A random key makes each insert land on an arbitrary page, causing page splits, fragmentation and scattered reads and writes, so the cache works poorly once the table is larger than RAM.",
+          ),
+          t(
+            "Khoá chính còn được lặp lại trong mọi secondary index, nên lưu dạng CHAR(36) làm mọi index to hơn gấp hơn hai lần so với BINARY(16). Cách giảm: dùng BINARY(16), hoặc dùng ID tăng dần (v7, số tự tăng).",
+            "The primary key is also repeated in every secondary index, so storing it as CHAR(36) makes every index more than twice as large as with BINARY(16). Ways to reduce it: use BINARY(16), or use an increasing ID (v7, auto-increment).",
+          ),
+        ],
+        href: MYUUID, label: "MySQL UUID_TO_BIN",
+      },
+      {
+        q: t("Keyset pagination có chạy đúng với UUID v4 không?", "Does keyset pagination work with UUID v4?"),
+        a: t(
+          "Có. Keyset chỉ cần khoá duy nhất và có thứ tự cố định; thứ tự sắp xếp của UUID v4 là một thứ tự cố định nên mỗi dòng được duyệt đúng một lần. Điều không có là ý nghĩa của thứ tự: kết quả không theo thời gian. Muốn theo thời gian thì sắp xếp theo cột thời gian và đưa cột đó vào khoá phân trang, ví dụ (created_at, id). Khoá phải duy nhất, nếu không điều kiện > lastId bỏ sót dòng trùng.",
+          "Yes. Keyset only needs a unique key with a fixed order; the sort order of UUID v4 is a fixed order, so each row is visited exactly once. What you lose is meaning in the order: results do not follow time. For time order sort by a time column and include it in the page key, for example (created_at, id). The key must be unique, otherwise > lastId skips duplicate rows.",
+        ),
+        code: { lang: "sql", src: `SELECT * FROM report
+WHERE (created_at, id) > (:lastCreatedAt, :lastId)
+ORDER BY created_at, id
+LIMIT 10000;` },
+        href: LIMIT, label: "LIMIT and OFFSET",
+      },
+      {
+        q: t("UUID v4 có bị trùng không?", "Can UUID v4 collide?"),
+        a: t(
+          "Về lý thuyết có, trên thực tế gần như không. v4 có 122 bit ngẫu nhiên, tức khoảng 5,3 × 10^36 giá trị. Theo nghịch lý ngày sinh, phải sinh khoảng 2,7 × 10^18 UUID mới có 50% xác suất xuất hiện một cặp trùng. Điều kiện là nguồn ngẫu nhiên tốt (CSPRNG); nguồn ngẫu nhiên kém mới là rủi ro thật. Vẫn nên đặt UNIQUE constraint để database chặn nếu xảy ra.",
+          "In theory yes, in practice almost never. v4 has 122 random bits, about 5.3 × 10^36 values. By the birthday paradox you would need to generate roughly 2.7 × 10^18 UUIDs for a 50% chance of one colliding pair. This assumes a good random source (a CSPRNG); a weak random source is the real risk. Still add a UNIQUE constraint so the database rejects it if it ever happens.",
+        ),
+        href: RFC9562, label: "RFC 9562",
+      },
+      {
+        q: t("Nên lưu UUID bằng CHAR(36) hay BINARY(16)?", "Should a UUID be stored as CHAR(36) or BINARY(16)?"),
+        a: t(
+          "BINARY(16) (hoặc kiểu uuid của PostgreSQL, cũng 16 byte) gọn nhất, index nhỏ và so sánh nhanh hơn. CHAR(36) dễ đọc khi debug nhưng gấp hơn hai lần dung lượng và làm mọi index to theo. Đổi lại BINARY(16) cần hàm chuyển đổi khi đọc và ghi (ví dụ UUID_TO_BIN và BIN_TO_UUID trong MySQL).",
+          "BINARY(16) (or PostgreSQL's uuid type, also 16 bytes) is the smallest, with smaller indexes and faster comparison. CHAR(36) is easier to read when debugging but more than twice the size, and every index grows with it. The cost of BINARY(16) is conversion on read and write (for example UUID_TO_BIN and BIN_TO_UUID in MySQL).",
+        ),
+        code: { lang: "sql", src: `-- MySQL
+INSERT INTO t (id) VALUES (UUID_TO_BIN(:uuid));
+SELECT BIN_TO_UUID(id) FROM t;` },
+        href: PGUUID, label: "PostgreSQL UUID type",
+      },
+      {
+        q: t("crypto.randomUUID() của Node.js trả về UUID phiên bản nào? Muốn v7 thì sao?", "Which UUID version does Node.js crypto.randomUUID() return? What about v7?"),
+        a: t(
+          "Luôn là v4. Muốn v7 phải dùng thư viện hỗ trợ (ví dụ gói uuid có v7) hoặc hàm của database nếu có. Khi chuyển sang v7 cần kiểm tra thư viện ORM và cột lưu có chấp nhận định dạng đó, và nhớ rằng ID v7 lộ thời điểm tạo đến mili giây.",
+          "Always v4. For v7 use a library that supports it (for example the uuid package, which has v7) or a database function if one exists. When moving to v7 check that your ORM and the storage column accept the format, and remember that a v7 ID reveals its creation time to the millisecond.",
+        ),
+        code: { lang: "ts", src: `import { randomUUID } from "node:crypto";
+import { v7 as uuidv7 } from "uuid";
+
+randomUUID(); // v4
+uuidv7();     // v7` },
+        href: "https://nodejs.org/api/crypto.html#cryptorandomuuidoptions", label: "Node.js crypto.randomUUID",
+      },
+      {
+        q: t("Có nên dùng UUID làm token bảo mật không?", "Should a UUID be used as a security token?"),
+        a: t(
+          "Không nên coi UUID là bí mật. RFC 9562 khuyến cáo không giả định UUID khó đoán và không dùng chúng làm cơ chế kiểm soát truy cập. v1 và v7 còn chứa timestamp nên một phần đoán được. Dùng cho định danh thì được; với token đăng nhập, reset mật khẩu, API key thì dùng chuỗi ngẫu nhiên từ CSPRNG với đủ độ dài (ví dụ 32 byte).",
+          "Do not treat a UUID as a secret. RFC 9562 advises against assuming UUIDs are hard to guess and against using them as access-control capabilities. v1 and v7 also contain a timestamp, so part of them is predictable. They are fine as identifiers; for login tokens, password resets and API keys use random bytes from a CSPRNG of enough length (for example 32 bytes).",
+        ),
+        href: RFC9562, label: "RFC 9562 (Security Considerations)",
       },
     ],
   };

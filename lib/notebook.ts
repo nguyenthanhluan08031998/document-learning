@@ -157,6 +157,7 @@ export const GROUPS: NotebookGroup[] = [
     id: "db", area: "database", label: "Database", hint: "SQL, NoSQL", labelEn: "Database", hintEn: "SQL, NoSQL", tone: "db",
     pages: [
       { slug: "query-order", label: "Thứ tự chạy query", labelEn: "Query order" },
+      { slug: "uuid", label: "UUID", labelEn: "UUID" },
       { slug: "postgresql", label: "PostgreSQL" },
       { slug: "mysql", label: "MySQL" },
       { slug: "mongodb", label: "MongoDB" },

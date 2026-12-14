@@ -5,6 +5,7 @@ import dbMongodb from "./db/mongodb";
 import dbMysql from "./db/mysql";
 import dbPostgresql from "./db/postgresql";
 import dbQueryOrder from "./db/query-order";
+import dbUuid from "./db/uuid";
 import deployCicdEc2 from "./deploy/cicd-ec2";
 import deployDocker from "./deploy/docker";
 import interviewJsTs from "./interview/js-ts";
@@ -132,6 +133,7 @@ export const PAGES: Record<string, ComponentType> = {
   "db/mysql": dbMysql,
   "db/postgresql": dbPostgresql,
   "db/query-order": dbQueryOrder,
+  "db/uuid": dbUuid,
   "deploy/cicd-ec2": deployCicdEc2,
   "deploy/docker": deployDocker,
   "interview-db/database": interviewDatabase,
